@@ -12,7 +12,7 @@ const LeaderboardPage = () => {
     const fetchLeaderboard = async () => {
       try {
         const response = await api.get('/leaderboard');
-        setLeaderboard(response.data.leaderboard);
+        setLeaderboard(response.data.data?.leaderboard || []);
       } catch (error) {
         console.error("Failed to fetch leaderboard", error);
       } finally {

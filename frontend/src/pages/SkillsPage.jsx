@@ -14,7 +14,7 @@ const SkillsPage = () => {
     const fetchSkills = async () => {
       try {
         const response = await api.get('/skills');
-        setSkills(response.data);
+        setSkills(response.data.data || []);
       } catch (error) {
         console.error("Error fetching skills", error);
       } finally {

@@ -1,7 +1,16 @@
 import axios from "axios";
 
+let API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+
+// Ensure it points to v1 even if Vercel dashboard still has the old URL
+if (API_URL.endsWith('/api')) {
+  API_URL = API_URL + '/v1';
+} else if (API_URL === 'https://skillaura-api.onrender.com') {
+  API_URL = 'https://skillaura-api.onrender.com/api/v1';
+}
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: API_URL,
 });
 
 api.interceptors.request.use(
@@ -59,7 +68,8 @@ api.interceptors.response.use(
           }
         });
 
-        const newToken = response.data.access_token;
+        const responseData = response.data.data || response.data;
+        const newToken = responseData.access_token;
         localStorage.setItem('token', newToken);
         
         api.defaults.headers.common['Authorization'] = 'Bearer ' + newToken;

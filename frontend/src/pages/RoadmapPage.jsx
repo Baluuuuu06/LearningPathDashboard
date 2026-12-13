@@ -16,11 +16,11 @@ const RoadmapPage = () => {
     const fetchRoadmap = async () => {
       try {
         const response = await api.get(`/roadmap/${encodeURIComponent(skillName)}`);
-        setRoadmap(response.data);
+        setRoadmap(response.data.data || null);
         
         // Fetch completed modules
         const progressResponse = await api.get(`/progress/roadmap/${encodeURIComponent(skillName)}`);
-        const completed = progressResponse.data.completed_modules;
+        const completed = progressResponse.data.data?.completed_modules || [];
         
         // Convert array to object map for easy state management
         const completedMap = {};
@@ -49,11 +49,13 @@ const RoadmapPage = () => {
         module_index: index
       });
       
-      if (res.data.gamification && res.data.gamification.leveled_up) {
+      const gamification = res.data.data?.gamification;
+      
+      if (gamification && gamification.leveled_up) {
         confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
-        toast.success(`🎉 Level Up! You are now Level ${res.data.gamification.level}`);
-      } else if (res.data.gamification && res.data.gamification.xp_earned > 0) {
-        toast.success(`+${res.data.gamification.xp_earned} XP earned!`);
+        toast.success(`🎉 Level Up! You are now Level ${gamification.level}`);
+      } else if (gamification && gamification.xp_earned > 0) {
+        toast.success(`+${gamification.xp_earned} XP earned!`);
       }
     } catch (error) {
       console.error("Failed to mark as completed", error);
@@ -63,12 +65,12 @@ const RoadmapPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white p-8">
-      <div className="max-w-4xl mx-auto">
+    <div className="min-h-screen py-8">
+      <div className="max-w-4xl mx-auto px-6">
         <h1 className="text-4xl font-bold mb-2 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-600">
           {skillName} Roadmap
         </h1>
-        <p className="text-slate-400 mb-10">Follow this step-by-step path to master the skill.</p>
+        <p className="text-slate-600 dark:text-slate-400 mb-10">Follow this step-by-step path to master the skill.</p>
 
         {loading ? (
           <p className="text-slate-400">Loading roadmap...</p>
@@ -87,8 +89,8 @@ const RoadmapPage = () => {
                 transition={{ duration: 0.5, delay: index * 0.1 }}
                 className="flex items-start space-x-6"
               >
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold border-2 mt-1 shrink-0 transition-colors ${
-                  completedModules[index] ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/50' : 'bg-slate-800 text-blue-400 border-slate-700'
+                <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold border-2 mt-1 shrink-0 relative z-10 transition-colors ${
+                  completedModules[index] ? 'bg-white dark:bg-slate-900 text-emerald-500 border-emerald-500' : 'bg-white dark:bg-slate-900 text-slate-400 dark:text-slate-500 border-slate-300 dark:border-slate-700'
                 }`}>
                   {completedModules[index] ? <FiCheck size={20} /> : index + 1}
                 </div>
@@ -96,17 +98,17 @@ const RoadmapPage = () => {
                   completedModules[index] ? 'border-emerald-500/30 shadow-emerald-500/10 shadow-lg' : 'border-transparent'
                 }`}>
                   <div className="flex justify-between items-center mb-2">
-                    <h3 className={`text-xl font-bold ${completedModules[index] ? 'text-emerald-400' : 'text-white'}`}>{module.title}</h3>
-                    <span className="text-xs bg-slate-800 px-3 py-1 rounded-full text-cyan-400">
+                    <h3 className={`text-xl font-bold ${completedModules[index] ? 'text-emerald-500 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}`}>{module.title}</h3>
+                    <span className="text-xs bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full text-cyan-600 dark:text-cyan-400 font-semibold">
                       {module.estimated_time}
                     </span>
                   </div>
-                  <p className="text-slate-400 mb-4">{module.description}</p>
+                  <p className="text-slate-600 dark:text-slate-400 mb-4">{module.description}</p>
                   
                   {module.project && (
                     <div className="mb-4">
-                      <span className="text-sm font-semibold text-slate-300">Project: </span>
-                      <span className="text-sm text-blue-400">{module.project}</span>
+                      <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">Project: </span>
+                      <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">{module.project}</span>
                     </div>
                   )}
                   
@@ -127,7 +129,7 @@ const RoadmapPage = () => {
                         href={module.resources[0]} 
                         target="_blank" 
                         rel="noreferrer"
-                        className="px-4 py-2 border border-slate-700 hover:bg-slate-800 rounded-lg text-sm font-semibold transition text-slate-300"
+                        className="px-4 py-2 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-sm font-semibold transition text-slate-700 dark:text-slate-300"
                       >
                         View Resource
                       </a>

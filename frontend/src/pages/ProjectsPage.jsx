@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import api from '../services/api';
 
 const ProjectsPage = () => {
@@ -9,12 +10,13 @@ const ProjectsPage = () => {
   const searchQuery = searchParams.get('search') || '';
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedProject, setSelectedProject] = useState(null);
 
   useEffect(() => {
     const fetchProjects = async () => {
       try {
         const response = await api.get('/projects');
-        setProjects(response.data);
+        setProjects(response.data.data || []);
       } catch (error) {
         console.error("Error fetching projects", error);
       } finally {
@@ -23,6 +25,14 @@ const ProjectsPage = () => {
     };
     fetchProjects();
   }, []);
+
+  const handleViewRequirements = (project) => {
+    setSelectedProject(project);
+  };
+
+  const closeModal = () => {
+    setSelectedProject(null);
+  };
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -68,18 +78,74 @@ const ProjectsPage = () => {
                   ))}
                 </div>
 
-                <a 
-                  href={project.github_reference}
-                  target="_blank"
-                  rel="noreferrer"
+                <button 
+                  onClick={() => handleViewRequirements(project)}
                   className="w-full text-center py-3.5 bg-slate-800 hover:bg-blue-600 text-white rounded-xl font-semibold transition-all duration-300 border border-slate-700 hover:border-blue-500 shadow-lg"
                 >
                   View Requirements
-                </a>
+                </button>
               </motion.div>
             ))}
           </div>
         )}
+
+      {/* Process Modal */}
+      {selectedProject && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-white dark:bg-slate-900 rounded-2xl p-8 max-w-lg w-full border border-slate-200 dark:border-slate-700 shadow-2xl relative"
+          >
+            <button 
+              onClick={closeModal}
+              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl font-bold"
+            >
+              ✕
+            </button>
+            <h2 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">Project Requirements</h2>
+            <h3 className="text-lg text-blue-600 dark:text-blue-400 font-semibold mb-6">{selectedProject.title}</h3>
+            
+            <div className="space-y-4 mb-8">
+              <div className="flex gap-4 items-start">
+                <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold shrink-0">1</div>
+                <div>
+                  <h4 className="font-semibold text-slate-800 dark:text-slate-200">Set up locally</h4>
+                  <p className="text-sm text-slate-600 dark:text-slate-400">Initialize a new repository and install the required technologies: {selectedProject.technologies?.join(', ')}.</p>
+                </div>
+              </div>
+              <div className="flex gap-4 items-start">
+                <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold shrink-0">2</div>
+                <div>
+                  <h4 className="font-semibold text-slate-800 dark:text-slate-200">Build the core features</h4>
+                  <p className="text-sm text-slate-600 dark:text-slate-400">Follow standard best practices to implement the functionality described in the project description.</p>
+                </div>
+              </div>
+              <div className="flex gap-4 items-start">
+                <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold shrink-0">3</div>
+                <div>
+                  <h4 className="font-semibold text-slate-800 dark:text-slate-200">Push to GitHub</h4>
+                  <p className="text-sm text-slate-600 dark:text-slate-400">Commit your code and push it to a public GitHub repository.</p>
+                </div>
+              </div>
+              <div className="flex gap-4 items-start">
+                <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold shrink-0">4</div>
+                <div>
+                  <h4 className="font-semibold text-slate-800 dark:text-slate-200">Submit for XP</h4>
+                  <p className="text-sm text-slate-600 dark:text-slate-400">Paste your repository link in your Profile to earn XP and level up!</p>
+                </div>
+              </div>
+            </div>
+            
+            <button 
+              onClick={closeModal}
+              className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold transition-colors"
+            >
+              I Understand, Let's Build!
+            </button>
+          </motion.div>
+        </div>
+      )}
       </div>
   );
 };

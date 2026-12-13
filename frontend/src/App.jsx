@@ -11,6 +11,9 @@ import ProjectsPage from './pages/ProjectsPage';
 import QuizPage from './pages/QuizPage';
 import SettingsPage from './pages/SettingsPage';
 import LeaderboardPage from './pages/LeaderboardPage';
+import AdminDashboard from './pages/AdminDashboard';
+import ManageContent from './pages/ManageContent';
+import AdminRoute from './components/AdminRoute';
 import DashboardLayout from './components/DashboardLayout';
 import PageTransition from './components/PageTransition';
 import { ThemeProvider } from './context/ThemeContext';
@@ -32,6 +35,8 @@ const AnimatedRoutes = () => {
         <Route path="/quiz/:skillName" element={<DashboardLayout><PageTransition><QuizPage /></PageTransition></DashboardLayout>} />
         <Route path="/leaderboard" element={<DashboardLayout><PageTransition><LeaderboardPage /></PageTransition></DashboardLayout>} />
         <Route path="/settings" element={<DashboardLayout><PageTransition><SettingsPage /></PageTransition></DashboardLayout>} />
+        <Route path="/admin" element={<DashboardLayout><PageTransition><AdminRoute><AdminDashboard /></AdminRoute></PageTransition></DashboardLayout>} />
+        <Route path="/admin/content" element={<DashboardLayout><PageTransition><AdminRoute><ManageContent /></AdminRoute></PageTransition></DashboardLayout>} />
       </Routes>
     </AnimatePresence>
   );

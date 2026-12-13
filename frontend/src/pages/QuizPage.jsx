@@ -27,7 +27,7 @@ const QuizPage = () => {
     const fetchQuiz = async () => {
       try {
         const response = await api.get(`/quiz/${encodeURIComponent(skillName)}`);
-        setQuiz(response.data);
+        setQuiz(response.data.data || null);
       } catch (error) {
         console.error("Error fetching quiz", error);
         toast.error("Failed to load quiz.");
@@ -72,7 +72,7 @@ const QuizPage = () => {
       setSubmitting(true);
       try {
         const res = await api.post('/quiz/submit', { skill: skillName, answers: newAnswers });
-        const result = res.data.result;
+        const result = res.data.data.result;
         setSummary(result);
         
         if (result.gamification && result.gamification.leveled_up) {

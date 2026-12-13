@@ -21,9 +21,14 @@ const LoginPage = () => {
     setLoading(true);
     try {
       const response = await api.post('/auth/login', { email: formData.email, password: formData.password });
-      login(response.data.user, response.data.access_token, response.data.refresh_token);
+      const data = response.data.data || response.data;
+      login(data.user, data.access_token, data.refresh_token);
       toast.success("Welcome back!");
-      navigate('/dashboard');
+      if (data.user?.role === 'admin') {
+        navigate('/admin');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err) {
       toast.error(err.response?.data?.message || 'Invalid email or password.');
     } finally {
@@ -35,9 +40,14 @@ const LoginPage = () => {
     onSuccess: async (tokenResponse) => {
       try {
         const res = await api.post('/auth/google-login', { token: tokenResponse.credential || tokenResponse.access_token });
-        login(res.data.user, res.data.access_token, res.data.refresh_token);
+        const data = res.data.data || res.data;
+        login(data.user, data.access_token, data.refresh_token);
         toast.success("Successfully logged in with Google!");
-        navigate('/dashboard');
+        if (data.user?.role === 'admin') {
+          navigate('/admin');
+        } else {
+          navigate('/dashboard');
+        }
       } catch (error) {
         toast.error("Google authentication failed.");
       }

@@ -37,8 +37,9 @@ const RegisterPage = () => {
         password: formData.password
       });
 
+      const data = res.data.data || res.data;
       // 2. Login Automatically
-      login(res.data.user, res.data.access_token, res.data.refresh_token);
+      login(data.user, data.access_token, data.refresh_token);
       toast.success("Account created successfully!");
       navigate('/dashboard');
     } catch (err) {
@@ -52,7 +53,8 @@ const RegisterPage = () => {
     onSuccess: async (tokenResponse) => {
       try {
         const res = await api.post('/auth/google-login', { token: tokenResponse.credential || tokenResponse.access_token });
-        login(res.data.user, res.data.access_token, res.data.refresh_token);
+        const data = res.data.data || res.data;
+        login(data.user, data.access_token, data.refresh_token);
         toast.success("Successfully logged in with Google!");
         navigate('/dashboard');
       } catch (error) {
