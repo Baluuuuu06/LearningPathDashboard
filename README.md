@@ -1,158 +1,148 @@
 # SkillAura — Learning Path Dashboard
 
-A full-stack learning management and skill-tracking platform built with **React**, **Vite**, **Tailwind CSS**, **Flask**, and **MongoDB**. SkillAura helps learners follow structured skill roadmaps, track module progress, take quizzes, earn XP and achievements, climb leaderboards, and get AI-assisted guidance, while giving administrators tools to manage users, content, and announcements.
+SkillAura is a full-stack learning and skill-tracking platform designed to help students follow structured learning paths, measure progress, practice with quizzes, and build consistent learning habits. Administrators can manage content and users from a dedicated console.
 
----
+[Hosted frontend](https://skill-aura-frontend.vercel.app/) · [Frontend repository](https://github.com/Baluuuuu06/SkillAura-Frontend) · [Backend repository](https://github.com/Baluuuuu06/SkillAura-Backend)
 
-## Features
+## Problem and approach
 
-- **Authentication & Profiles:** Email/password registration and login, Google OAuth sign-in, JWT access/refresh token rotation, and profile settings.
-- **Skill Roadmaps & Projects:** Browse skill tracks, follow step-by-step roadmaps, mark modules as completed, and explore skill-aligned projects.
-- **Quizzes & Gamification:** Skill quizzes with XP rewards, leveling, daily activity streaks, streak freezes, achievements, and a global leaderboard.
-- **Dashboard & Analytics:** Progress overview, adaptive analytics charts, and personalized learning recommendations.
-- **AI Learning Assistant:** Built-in chatbot endpoint (`/api/v1/chatbot/ask`) integrated into the dashboard.
-- **Notifications & Announcements:** Real-time polling notifications for user events and admin-broadcast announcements.
-- **Admin Console & CMS:** Role-protected admin routes (`/admin`, `/admin/content`) for user management (roles, deletions), platform stats, and creating/editing/deleting skills and projects.
-- **Theming & Motion:** Responsive light/dark theme toggle with Framer Motion page transitions.
+Learners often work across disconnected tutorials, notes and practice tools, making it difficult to see what to learn next or track progress. SkillAura brings roadmaps, projects, quizzes, learning analytics and gamification into one dashboard.
 
----
+## Core features
 
-## Tech Stack
+| Module | Purpose |
+| --- | --- |
+| Authentication and profiles | Registration, login, Google sign-in and profile management |
+| Learning paths | Skill roadmaps, module completion and suggested projects |
+| Quizzes | Topic practice, results and weak/strong topic feedback |
+| Gamification | XP, levels, streaks, freezes, achievements and leaderboard |
+| Analytics | User progress, activity and dashboard visualizations |
+| AI mentor | Gemini-backed learning assistant |
+| Admin console | User roles, content management and announcements |
+
+## Technology stack
 
 | Layer | Technologies |
 | --- | --- |
-| **Frontend** | React 19, Vite 8, Tailwind CSS v4, React Router DOM 7, Axios, Chart.js (`react-chartjs-2`), Framer Motion, React Toastify, `@react-oauth/google` |
-| **Backend** | Python 3.11, Flask 3.1, PyMongo (MongoDB), Flask-JWT-Extended, Flask-Bcrypt, Flask-CORS, Flask-Limiter, Flask-Talisman, Loguru, Gunicorn |
-| **AI Integrations** | Google Gemini (`google-genai` / `google-generativeai`), `g4f`, `freegpt`, `duckduckgo_search` |
+| Frontend | React 19, Vite 8, Tailwind CSS 4, React Router, Axios, Chart.js, Framer Motion |
+| Backend | Python 3.11, Flask, Flask-JWT-Extended, Flask-Bcrypt, PyMongo, Loguru |
+| Data and AI | MongoDB (local or Atlas), Google Gemini |
+| Hosting | Vercel frontend; Gunicorn-compatible Flask backend |
 
----
+## Architecture
 
-## Project Structure
+```mermaid
+flowchart LR
+  U["Student / administrator"] --> F["React dashboard"]
+  F --> R["Flask REST API /api/v1"]
+  R --> A["Authentication and services"]
+  A --> M[("MongoDB: lpd_db")]
+  A --> G["Gemini learning assistant"]
+```
+
+## Project structure
 
 ```text
-LPD/
+LearningPathDashboard/
 ├── backend/
-│   ├── app.py                  # Flask entry point & blueprint registration
-│   ├── config.py               # Environment configuration
-│   ├── requirements.txt        # Python dependencies
-│   ├── runtime.txt             # Python runtime version (3.11.11)
-│   ├── seed.py                 # Seeds initial skills and roadmaps
-│   ├── controllers/            # Request handlers (auth, api, admin, notifications, chatbot)
-│   ├── middleware/             # Security headers, rate limiting, error handlers
-│   ├── repositories/           # Database access layer
-│   ├── routes/                 # Blueprint definitions (/api/v1/*)
-│   ├── scripts/                # DB indexes/validation (init_db.py), admin creation, seeders
-│   ├── services/               # Business logic & gamification engine
-│   └── utils/                  # MongoDB client, Flask extensions, response helpers
-└── frontend/
-    ├── index.html
-    ├── package.json
-    ├── vite.config.js
-    ├── vercel.json             # SPA rewrite rules for Vercel
-    └── src/
-        ├── App.jsx             # Application routes & transitions
-        ├── components/         # Layout, ChatBot, AdminRoute, PageTransition
-        ├── context/            # AuthContext, ThemeContext
-        ├── pages/              # Landing, Auth, Dashboard, Skills, Roadmap, Quiz, Projects, Leaderboard, Admin
-        └── services/           # Axios client & token refresh interceptors
+│   ├── app.py
+│   ├── config.py
+│   ├── controllers/
+│   ├── middleware/
+│   ├── repositories/
+│   ├── routes/
+│   ├── scripts/
+│   ├── services/
+│   └── utils/
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   ├── package.json
+│   └── vercel.json
+└── README.md
 ```
 
----
+## Quick start
 
-## Prerequisites
+Prerequisites: Python 3.11, Node.js 22.12+ (or 24), npm and a local/disposable MongoDB instance.
 
-- **Python** `3.11+`
-- **Node.js** `18+` and **npm**
-- **MongoDB** (local instance or MongoDB Atlas connection string)
-
----
-
-## Environment Variables
-
-### Backend (`backend/.env`)
-
-Create a `.env` file inside `backend/`:
-
-```env
-MONGO_URI=mongodb://localhost:27017/lpd_db
-JWT_SECRET_KEY=your_strong_jwt_secret
-GEMINI_API_KEY=your_gemini_api_key
-PORT=5000
+```bash
+git clone https://github.com/Baluuuuu06/LearningPathDashboard.git
+cd LearningPathDashboard
 ```
 
-### Frontend (`frontend/.env` or `frontend/.env.production`)
-
-```env
-VITE_API_URL=http://localhost:5000/api/v1
-```
-
----
-
-## Getting Started
-
-### 1. Backend Setup
+### 1. Backend
 
 ```bash
 cd backend
-python -m venv venv
-
-# Windows
-venv\Scripts\activate
-# macOS / Linux
-# source venv/bin/activate
-
-pip install -r requirements.txt
+python -m venv .venv
 ```
 
-Initialize database indexes, seed skills/roadmaps, and optionally create an admin user:
+Activate `.venv` with `.\.venv\Scripts\Activate.ps1` on Windows PowerShell or `source .venv/bin/activate` on macOS/Linux.
 
 ```bash
-python scripts/init_db.py
-python seed.py
-python scripts/create_admin.py
+python -m pip install -r requirements.txt
 ```
 
-Run the Flask development server:
+Create `backend/.env` locally:
+
+```env
+MONGO_URI=mongodb://localhost:27017/lpd_db
+JWT_SECRET_KEY=replace_with_a_strong_random_secret
+GEMINI_API_KEY=your_own_key
+GOOGLE_CLIENT_ID=your_public_google_oauth_client_id
+PORT=5000
+```
+
+The Gemini client is initialized at startup in the current backend. Use your own configured key. Google sign-in also requires compatible frontend client and allowed origins. Keep all real credentials out of Git.
+
+For an empty **development** database only, inspect and run `python scripts/init_db.py`, `python seed.py` and `python scripts/seed_questions.py` to set up sample content. Review `scripts/create_admin.py` before provisioning a local administrator; replace demonstration credentials locally. Do not run setup/seed scripts on a live database.
 
 ```bash
 python app.py
 ```
 
-The API runs by default at `http://localhost:5000`.
+API base: `http://127.0.0.1:5000/api/v1`.
 
-### 2. Frontend Setup
+### 2. Frontend
+
+Open a second terminal at the repository root:
 
 ```bash
 cd frontend
-npm install
+npm ci
+```
+
+Create `frontend/.env.local`:
+
+```env
+VITE_API_URL=http://localhost:5000/api/v1
+```
+
+```bash
 npm run dev
 ```
 
-Open the local URL printed by Vite (typically `http://localhost:5173`).
+Open the URL shown by Vite, normally `http://localhost:5173`. For frontend commands and integration notes see [frontend/README.md](frontend/README.md).
 
-### Frontend Scripts
+## API overview
 
-- `npm run dev` — Start Vite development server
-- `npm run build` — Build production bundle into `dist/`
-- `npm run lint` — Run `oxlint`
-- `npm run preview` — Preview the production build locally
-
----
-
-## API Overview
-
-All API routes are mounted under `/api/v1`:
-
-| Prefix | Highlights |
+| Area | Routes |
 | --- | --- |
-| `/api/v1/auth` | `POST /register`, `POST /login`, `POST /google-login`, `POST /refresh`, `PUT /profile` |
-| `/api/v1` | `GET /skills`, `GET /roadmap/<skill_name>`, `GET/POST /progress/roadmap`, `GET /projects`, `GET /quiz/<skill_name>`, `POST /quiz/submit`, `GET /dashboard`, `GET /analytics`, `GET /leaderboard`, `GET /achievements`, `POST /chatbot/ask` |
-| `/api/v1/admin` | `GET /users`, `DELETE /users/<user_id>`, `PUT /users/<user_id>/role`, `POST /announcements`, CRUD for `/skills` and `/projects` |
-| `/api/v1/notifications` | `GET /`, `POST /read` |
+| Authentication | `/api/v1/auth/{register,login,google-login,refresh}` and profile |
+| Learning | Skills, roadmaps, projects, quiz generation and submission |
+| Progress | Dashboard, analytics, leaderboard, achievements |
+| Administration | Users, roles, skills, projects and announcements |
+| Notifications and assistant | Notification endpoints and `/api/v1/chatbot/ask` |
 
----
+## Testing and deployment
 
-## Deployment
+Use `npm ci` and `npm run build` in `frontend/` to verify the production bundle. Run backend auth, role, quiz and progress tests against an isolated MongoDB instance before deploying.
 
-- **Backend:** Ready for Gunicorn-based hosting (e.g., Render) using `backend/runtime.txt` (`python-3.11.11`) and `backend/requirements.txt`.
-- **Frontend:** Configured for SPA routing on Vercel via `frontend/vercel.json`.
+The 31 December 2026 code-hardening review [PR #1](https://github.com/Baluuuuu06/LearningPathDashboard/pull/1) passed frontend production build, desktop/mobile login checks and isolated Flask endpoint checks using simulated MongoDB. Real MongoDB integration was not verified, so the code changes remain in review. This is not a claim that live integration or every feature has been tested.
+
+The Vercel frontend is configured for SPA routes via `frontend/vercel.json`. Use a production WSGI server with environment secrets for Flask and verify API URL, OAuth, authentication and database integration in staging first.
+
+## Maintainer
+
+[Bala Subrahmanyam Pasumarty](https://github.com/Baluuuuu06) · [Portfolio](https://my-portfolio-cdxs.vercel.app/)
