@@ -1,6 +1,6 @@
 import axios from "axios";
 
-let API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+let API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1').replace(/\/+$/, '');
 
 // Ensure it points to v1 even if Vercel dashboard still has the old URL
 if (API_URL.endsWith('/api')) {
@@ -43,7 +43,10 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // Invalid login credentials are not an expired authenticated session.
+    const isPublicAuth = /\/auth\/(login|register|google-login|refresh)\/?(?:\?|$)/.test(originalRequest?.url || '');
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry && !isPublicAuth && localStorage.getItem('token')) {
+      originalRequest._retry = true;
       if (isRefreshing) {
         return new Promise(function(resolve, reject) {
           failedQueue.push({resolve, reject});
@@ -55,34 +58,36 @@ api.interceptors.response.use(
         });
       }
 
-      originalRequest._retry = true;
       isRefreshing = true;
 
+      const refreshToken = localStorage.getItem('refresh_token');
       try {
-        const refreshToken = localStorage.getItem('refresh_token');
         if (!refreshToken) throw new Error("No refresh token");
 
         const response = await axios.post(`${api.defaults.baseURL}/auth/refresh`, null, {
           headers: {
             'Authorization': `Bearer ${refreshToken}`
-          }
+          },
+          timeout: 15000
         });
 
         const responseData = response.data.data || response.data;
         const newToken = responseData.access_token;
+        if (typeof newToken !== 'string' || !newToken) throw new Error('Missing access token');
+        if (localStorage.getItem('refresh_token') !== refreshToken) throw new Error('Session changed during refresh');
         localStorage.setItem('token', newToken);
-        
-        api.defaults.headers.common['Authorization'] = 'Bearer ' + newToken;
         originalRequest.headers['Authorization'] = 'Bearer ' + newToken;
         
         processQueue(null, newToken);
         return api(originalRequest);
       } catch (err) {
         processQueue(err, null);
-        localStorage.removeItem("token");
-        localStorage.removeItem("refresh_token");
-        localStorage.removeItem("user");
-        window.location.href = "/login";
+        if (localStorage.getItem("refresh_token") === refreshToken) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("refresh_token");
+          localStorage.removeItem("user");
+          window.location.href = "/login";
+        }
         return Promise.reject(err);
       } finally {
         isRefreshing = false;

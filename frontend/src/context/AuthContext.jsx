@@ -1,5 +1,4 @@
 import React, { createContext, useState, useEffect } from 'react';
-import api from '../services/api';
 
 export const AuthContext = createContext();
 
@@ -13,11 +12,26 @@ export const AuthProvider = ({ children }) => {
       const token = localStorage.getItem('token');
       const storedUser = localStorage.getItem('user');
       
-      if (token && storedUser) {
-        setUser(JSON.parse(storedUser));
-        setIsAuthenticated(true);
+      try {
+        if (token && storedUser) {
+          const parsed = JSON.parse(storedUser);
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !parsed.id) {
+            throw new Error('Invalid stored user');
+          }
+          setUser(parsed);
+          setIsAuthenticated(true);
+        } else {
+          localStorage.removeItem('token');
+          localStorage.removeItem('refresh_token');
+          localStorage.removeItem('user');
+        }
+      } catch {
+        localStorage.removeItem('token');
+        localStorage.removeItem('refresh_token');
+        localStorage.removeItem('user');
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
     checkAuth();
   }, []);
@@ -26,6 +40,8 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem('token', accessToken);
     if (refreshToken) {
       localStorage.setItem('refresh_token', refreshToken);
+    } else {
+      localStorage.removeItem('refresh_token');
     }
     localStorage.setItem('user', JSON.stringify(userData));
     setUser(userData);
